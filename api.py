@@ -89,7 +89,7 @@ def submit_form():
     db.session.add(data)
     db.session.commit()
 
-    return redirect('/data/')
+    return redirect('/')
 
 # Web view of data
 @app.route('/data/')

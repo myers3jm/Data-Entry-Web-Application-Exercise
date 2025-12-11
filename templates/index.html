@@ -1,38 +1,32 @@
 <!-- Author:    Jared Myers -->
-<!-- Date:      08.07.2025 -->
+<!-- Date:      11.26.2025 -->
 <html>
     <head>
-        <title>Data Entry</title>
+        <title>Recommend Media to Jared</title>
         <link rel="stylesheet" href="{{url_for('static', filename='style.css')}}">
     </head>
     <body>
-        <h1>Data Entry Web Application</h1>
-        <p>Created by Jared Myers, 08.07.2025</p>
-        <h1>Enter data here</h1>
+        <h1>Recommend Media to Jared</h1>
+        <h2>Enter data here</h2>
         <form action="http://localhost:5000/submit/" method="post">
             <table>
                 <tr> <!-- Name Row-->
                     <td><label for="name">Name</label></td>
                     <td><input type="text" name="name" required/></td>
                 </tr>
-                <tr> <!-- Age Row-->
-                    <td><label for="age">Age</label></td>
-                    <td><input type="number" name="age" step="1" min="1" max="150"/></td>
-                </tr>
-                <tr> <!-- Title Row-->
-                    <td><label for="title">Title</label></td>
+                <tr> <!-- Media Type Row-->
+                    <td><label for="mediaType">Media Type</label></td>
                     <td>
-                        <select id="titleSelect" name="title" required>
+                        <select id="mediaTypeSelect" name="mediaType" required>
                             <option value="" selected disabled>-- Please select --</option>
-                            <option value="Ms.">Ms.</option>
-                            <option value="Mrs.">Mrs.</option>
-                            <option value="Mr.">Mr.</option>
-                            <option value="Dr.">Dr.</option>
+                            <option value="Book">Book</option>
+                            <option value="Show">Show</option>
+                            <option value="Film">Film</option>
                             <option value="Custom">Custom</option>
                         </select>
-                        <input type="text" id="customTextField" placeholder="Type your preferred title..." style="display:none"/>
+                        <input type="text" id="customTextField" placeholder="Type the most appropriate media type..." style="display:none"/>
                         <script>
-                            const select = document.getElementById('titleSelect');
+                            const select = document.getElementById('mediaTypeSelect');
                             const customField = document.getElementById('customTextField');
 
                             select.addEventListener('change', () => {
@@ -40,28 +34,53 @@
                                     // Show the custom text box
                                     customField.style.display = 'block';
                                     customField.required = true;
-                                    // Switch the "title" field to the custom text box
+                                    // Switch the "mediaType" field to the custom text box
                                     select.removeAttribute('name');
-                                    customField.setAttribute('name', 'title');
+                                    customField.setAttribute('name', 'mediaType');
                                 } else {
                                     // Hide the custom text box
                                     customField.style.display = 'none';
                                     customField.required = false;
-                                    // Switch the "title" field to the select
+                                    // Switch the "mediaType" field to the select
                                     customField.removeAttribute('name');
-                                    select.setAttribute('name', 'title');
+                                    select.setAttribute('name', 'mediaType');
                                 }
                             });
                         </script>
                     </td>
                 </tr>
-                <tr> <!-- Hometown Row-->
-                    <td><label for="hometown">Hometown</label></td>
-                    <td><input type="text" name="hometown"/></td>
+                <tr> <!-- Title Row-->
+                    <td><label for="title">Media Title</label></td>
+                    <td><input type="text" name="title"/></td>
                 </tr>
             </table>
             <br />
             <input id="submit" type="submit" value="Submit">
         </form>
+        <table>
+            <tr>
+                <th>Recommender</th>
+                <th>Age</th>
+                <th>Title</th>
+                <th>Hometown</th>
+            </tr>
+            {% for row in data %}
+            {% if row == data[0] %}
+            <tr class="newest_row">
+                <td>{{row.name}}</td>
+                <td>{{row.age}}</td>
+                <td>{{row.title}}</td>
+                <td>{{row.hometown}}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td>{{row.name}}</td>
+                <td>{{row.age}}</td>
+                <td>{{row.title}}</td>
+                <td>{{row.hometown}}</td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </table>
     </body>
 </html>
