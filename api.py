@@ -3,6 +3,7 @@
 from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_restful import Resource, Api, reqparse, fields, marshal, marshal_with, abort
+from flask_cors import CORS
 
 NAME_HELP_TEXT = 'Invalid name provided. Acceptable values are nonzero-length strings.'
 AGE_HELP_TEXT = 'Invalid age provided. Acceptable values are whole numbers 1-150 inclusive. This field can also be left blank.'
@@ -13,6 +14,7 @@ app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
 db = SQLAlchemy(app)
 api = Api(app)
+CORS(app)
 
 # Error reporting class
 class Error():
@@ -60,7 +62,7 @@ class DataModel(db.Model):
         return f'Data(name={self.name}, age={self.age}, title={self.title}, hometown={self.hometown})'
 
 # Web interface routes
-@app.route('/') # Web entry of data
+"""@app.route('/') # Web entry of data
 def home():
     return render_template('index.html')
 
@@ -103,7 +105,7 @@ def error():
     if len(msgs) == 0:
         msgs = ['Sample error']
     Error.msgs = []
-    return render_template('error.html', errors=msgs)
+    return render_template('error.html', errors=msgs)"""
 
 # API
 data_args = reqparse.RequestParser() # Define args for request parser
@@ -124,16 +126,42 @@ data_fields = {
 # API submission of data
 class Submit(Resource):
     def post(self):
-        args = data_args.parse_args()
-        data = DataModel(name=args['name'], age=args['age'], title=args['title'], hometown=args['hometown'])
-        if not data.validate():
-            msgs = Error.msgs
-            Error.msgs = []
-            return {"errors": msgs}, 400
-        db.session.add(data)
-        db.session.commit()
-        return marshal(DataModel.query.all(), data_fields), 201
+        data = request.get_json()
+        markdown = ''
+        content = data['content']['content']
+        for item in content:
+            match item['type']:
+                case 'heading':
+                    level = item['attrs']['level']
+                    heading_content = item['content']
+                case 'paragraph':
+                    pass
+                case 'blockquote':
+                    pass
+                case 'bullet_list':
+                    pass
+                case 'ordered_list':
+                    pass
+                case _:
+                    pass
+
+        with open('received.md', 'w') as file:
+            file.write(str(content))
+            file.close()
 api.add_resource(Submit, '/api/submit/')
+
+# class Submit(Resource):
+#     def post(self):
+#         args = data_args.parse_args()
+#         data = DataModel(name=args['name'], age=args['age'], title=args['title'], hometown=args['hometown'])
+#         if not data.validate():
+#             msgs = Error.msgs
+#             Error.msgs = []
+#             return {"errors": msgs}, 400
+#         db.session.add(data)
+#         db.session.commit()
+#         return marshal(DataModel.query.all(), data_fields), 201
+# api.add_resource(Submit, '/api/submit/')
 
 # API view of data
 class Data(Resource):
